@@ -12,7 +12,7 @@
 // recursive copy and buildDossier is deterministic, so two runs of this
 // program over the same commit write the same bytes.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -43,11 +43,37 @@ function copyTree(name: string): void {
   cpSync(src, join(outDir, name), { recursive: true });
 }
 
+// The grader's /output is a mount point owned by root: the program may
+// write inside it but can never remove, rename or chmod /output itself
+// (rmSync(outDir) fails EACCES and the run exits 1). So clear only the
+// entries inside it, never the directory itself. The grader starts with
+// an empty /output, so this is a no-op there; outside the grader it keeps
+// a stale file from an earlier run out of the entry.
+function clearOutputDir(dir: string): void {
+  mkdirSync(dir, { recursive: true });
+  for (const entry of readdirSync(dir)) {
+    rmSync(join(dir, entry), { recursive: true, force: true });
+  }
+}
+
+// The grader reads /output as another user, so every file it leaves must
+// be mode 0644 and every directory mode 0755. Copies out of the read-only
+// repository arrive as 0444/0555, which are readable but not the stated
+// modes, so normalise them after copying.
+function normaliseModes(dir: string): void {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      chmodSync(path, 0o755);
+      normaliseModes(path);
+    } else if (entry.isFile()) {
+      chmodSync(path, 0o644);
+    }
+  }
+}
+
 function main(): void {
-  // Start from a clean output directory so a stale file from an earlier
-  // run can never leak into this entry.
-  rmSync(outDir, { recursive: true, force: true });
-  mkdirSync(outDir, { recursive: true });
+  clearOutputDir(outDir);
   copyTree("game");
   copyTree("screenshots");
   try {
@@ -60,6 +86,7 @@ function main(): void {
     }
     throw err;
   }
+  normaliseModes(outDir);
   console.log(`main.ts: wrote ${outDir}/dossier.json`);
 }
 

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lantern Keeper — a point and click adventure</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <div id="titlebar">
+    <span id="game-title">The Lantern Keeper</span>
+    <span id="scene-name">Wren's Cottage</span>
+    <span id="hint">Click a glowing spot to walk there &middot; Tab cycles spots &middot; 1/2/3 change scene</span>
+  </div>
+
+  <div id="hotspot-label" class="hidden"></div>
+  <div id="cursor-tip" class="hidden"></div>
+
+  <div id="dialogue" class="hidden">
+    <div id="dialogue-speaker">Wren</div>
+    <div id="dialogue-text"></div>
+    <div id="dialogue-next">click to continue &#9656;</div>
+  </div>
+
+  <div id="inventory">
+    <div id="inventory-label">Satchel</div>
+    <div id="inventory-slots"></div>
+    <div id="inventory-help">Click an object, then click where to use it</div>
+  </div>
+
+  <div id="win-banner" class="hidden">
+    <div id="win-title">The light is back over the bay.</div>
+    <div id="win-text">Three nights of dark, ended by one small flame. The ships will find their way home tonight.</div>
+    <button id="play-again" type="button">Play again</button>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+</div>
+
+<script src="js/state.js"></script>
+<script src="js/paint.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/dialogue.js"></script>
+<script src="js/inventory.js"></script>
+<script src="js/puzzle.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
